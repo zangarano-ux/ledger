@@ -1,0 +1,737 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Ledger</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Ledger">
+<meta name="theme-color" content="#15212B">
+<link rel="apple-touch-icon" href="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAALQAAAC0CAYAAAA9zQYyAAAD6UlEQVR4nO3dP2ocdxzG4e8urtWIYFIIYkhwmuDSlRD4BCEXyBEMKX0Bd47bFI4Lu4ttfABjCKpcuxKkMKhWowNIqdbI0v6bnZmd2VfP067YmeLDy2+GBU1qQOdnp5dDXp/+7O0fTIa47tYuKl62EXmvFxAxi/QV950+vvTk2ZGQWWo2dl2H3WnQQqaprsPuJGgh01ZXYU/b3oiY6VLb565WQYuZPrSJeqMjh5Dp26ZHkMYLLWa2qelaNwpazAyhSdRrBy1mhrRu1GsFLWbGYJ2oVwYtZsZkVdSt30PDmCwN2jozRstWemHQYmbMFkU9N2gxswvmRe0MTZQbQVtndsn1lbbQRPkmaOvMLrq60haaKF+Dts7sstlKW2iiCJoo0yrHDTKcn51eWmiiCJoogiaKoIky9UBIEgtNFEETRdBEETRRBE0UQRNF0EQRNFEETRRBE0XQRBE0UQRNFEETRdBEETRRBE0UQRNF0EQRNFEETZSN/nn9bfDx+FM9fvJ06Nu44Z+//6yff7o39G2MloUmiqCJImiiCJoogiaKtxwLPDp8WJ+P36/8uwdHv9XFxUXr693/8Yd68/J56++57Sw0UQRNFEETRdBEETRRBE0UQRNF0EQRNFEETRRBE0XQRBE0UQRNFEETRdBEETRRBE0UQRNF0EQRNFEETRRBE0XQRBE0UQRNFEETRdBEETRRBE0UQRNF0EQRNFEETRRBE0XQRDEz9A0wnBev39bzv17N/ezDuxd197v9Ld9RexaaKIImiqCJImiiCJoogiaKoIkiaKIImiiCJoqgieK3HAt8PP5Uj5883dr1Tv77Ur8c/rq166Wy0EQRNFEETRRBE0XQRPGWY4FHhw/r8/H7oW+Dhiw0UQRNFEETRdBEETRRBE0UQRNF0EQRNFEETRRBE0XQRBE0UQRNFEETRdBEETRRBE0UQRNF0EQRNFEETRRBE2V6/49/J0PfBHTFQhNF0EQRNFEETZRpVZUHQxLs7R9MLDRRBE2Ur0E7drDL9vYPJlUWmjDfBG2l2UWzda6y0IS5EbSVZpdcXecqC02YuUFbaXbB9XWuWrLQombM5sVcteLIIWrGaFHMVc7QhFkZtJVmTJatc9WaCy1qxmBVzFUNjhyiZkjrxFzV8AwtaoawbsxVGzwUipptahJzVVWrOE+eHV0u+/z731+3+XpusaYhz7R6bWet6cOmMVd18B5a1HSpTcxVLY8c110/gjhysK62Ic/0sq6zsAXNKl2FPNPrceH87HTpQyO3V9chz2zt/Ctu+or4qv8BVq7PCJWT7T8AAAAASUVORK5CYII=">
+
+<style>
+  :root{
+    --bg:#15212B;
+    --bg-elev:#1C2C38;
+    --bg-elev-2:#243747;
+    --paper:#F2EDE3;
+    --paper-2:#E9E1CE;
+    --ink:#20262B;
+    --ink-soft:#3A434B;
+    --text-ondark:#ECE7DC;
+    --muted-ondark:#92A4AD;
+    --muted-onpaper:#6E6655;
+    --amber:#D98E3F;
+    --amber-deep:#B5732B;
+    --clay:#B5573A;
+    --line-dark:rgba(236,231,220,0.10);
+    --line-paper:rgba(32,38,43,0.12);
+    --font-display:'Iowan Old Style','Palatino Linotype',Georgia,ui-serif,serif;
+    --font-body:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;
+    --font-mono:ui-monospace,'SF Mono',Menlo,monospace;
+  }
+  *{box-sizing:border-box; -webkit-tap-highlight-color:transparent;}
+  html,body{
+    margin:0; padding:0; height:100%; overscroll-behavior:none;
+    background:var(--bg); color:var(--text-ondark);
+    font-family:var(--font-body);
+  }
+  #app{
+    position:fixed; inset:0;
+    display:flex; flex-direction:column;
+    height:100dvh;
+  }
+  .screen{
+    position:absolute; inset:0;
+    display:flex; flex-direction:column;
+    background:var(--bg);
+    transform:translateX(0);
+    transition:transform .28s cubic-bezier(.32,.72,0,1);
+  }
+  .screen.entering{transform:translateX(100%);}
+  .screen.leaving{transform:translateX(-22%); filter:brightness(.85);}
+
+  .topbar{
+    flex-shrink:0;
+    display:flex; align-items:center; justify-content:space-between;
+    padding:calc(env(safe-area-inset-top,0px) + 14px) 16px 12px 16px;
+    border-bottom:1px solid var(--line-dark);
+    background:var(--bg);
+    min-height:36px;
+  }
+  .topbar .side{display:flex; align-items:center; gap:10px; min-width:54px;}
+  .topbar .title{
+    font-family:var(--font-display); font-style:italic; font-size:19px;
+    letter-spacing:.2px; color:var(--text-ondark); text-align:center; flex:1;
+  }
+  .topbar.home .title{font-style:normal; font-weight:600; text-align:left; font-size:24px;}
+  .iconbtn{
+    background:none; border:none; color:var(--text-ondark); font-size:20px;
+    padding:6px; line-height:1; cursor:pointer; border-radius:8px;
+  }
+  .textbtn{
+    background:none; border:none; color:var(--amber); font-family:var(--font-body);
+    font-size:16px; font-weight:600; padding:6px 2px; cursor:pointer;
+  }
+  .textbtn:disabled{color:var(--muted-ondark); opacity:.5;}
+  .backbtn{
+    background:none; border:none; color:var(--amber); font-size:16px;
+    font-weight:500; padding:6px 2px; cursor:pointer; display:flex; align-items:center; gap:2px;
+  }
+
+  .content{flex:1; overflow-y:auto; padding:16px 16px calc(env(safe-area-inset-bottom,0px) + 24px) 16px; -webkit-overflow-scrolling:touch;}
+
+  /* Empty state */
+  .empty{
+    display:flex; flex-direction:column; align-items:center; justify-content:center;
+    text-align:center; padding:60px 24px; color:var(--muted-ondark); gap:10px; height:100%;
+  }
+  .empty .emoji{font-size:42px; margin-bottom:6px;}
+  .empty .headline{font-family:var(--font-display); font-style:italic; font-size:19px; color:var(--text-ondark);}
+  .empty .sub{font-size:14px; max-width:240px; line-height:1.5;}
+
+  /* Tracker cards */
+  .card{
+    position:relative; background:var(--paper); border-radius:14px;
+    padding:14px 16px 13px 22px; margin-bottom:12px;
+    box-shadow:0 6px 18px rgba(0,0,0,.28);
+    overflow:hidden; cursor:pointer;
+  }
+  .card .tab{position:absolute; left:0; top:0; bottom:0; width:7px;}
+  .card .row1{display:flex; align-items:center; gap:10px;}
+  .card .emoji{font-size:21px; width:26px; text-align:center;}
+  .card .name{font-family:var(--font-display); font-size:17px; color:var(--ink); flex:1; font-weight:600;}
+  .card .ghostbtn{
+    background:none; border:none; font-size:16px; color:var(--muted-onpaper);
+    padding:4px 6px; cursor:pointer;
+  }
+  .card .row2{margin-top:6px; font-family:var(--font-mono); font-size:12.5px; color:var(--muted-onpaper); padding-left:36px;}
+
+  .fab{
+    position:fixed; right:20px; bottom:calc(env(safe-area-inset-bottom,0px) + 22px);
+    width:56px; height:56px; border-radius:50%; background:var(--amber);
+    color:#1F1306; border:none; font-size:28px; font-weight:300;
+    box-shadow:0 8px 20px rgba(217,142,63,.45); cursor:pointer;
+    display:flex; align-items:center; justify-content:center; z-index:5;
+  }
+  .fab:active{transform:scale(.94);}
+
+  /* Forms */
+  .field-group{margin-bottom:20px;}
+  label.fieldlabel{
+    display:block; font-size:12.5px; color:var(--muted-ondark);
+    text-transform:uppercase; letter-spacing:.06em; margin-bottom:7px; font-weight:600;
+  }
+  input[type=text], input[type=number], input[type=time], input[type=datetime-local], textarea{
+    width:100%; background:var(--bg-elev); border:1px solid var(--line-dark);
+    color:var(--text-ondark); border-radius:10px; padding:11px 12px;
+    font-size:16px; font-family:var(--font-body); resize:vertical;
+  }
+  textarea{min-height:64px;}
+  input::placeholder, textarea::placeholder{color:var(--muted-ondark);}
+
+  .emoji-grid, .color-grid{display:flex; flex-wrap:wrap; gap:10px;}
+  .emoji-opt{
+    width:42px; height:42px; border-radius:10px; background:var(--bg-elev);
+    border:2px solid transparent; display:flex; align-items:center; justify-content:center;
+    font-size:20px; cursor:pointer;
+  }
+  .emoji-opt.sel{border-color:var(--amber); background:var(--bg-elev-2);}
+  .color-opt{width:34px; height:34px; border-radius:50%; cursor:pointer; border:3px solid transparent;}
+  .color-opt.sel{border-color:var(--text-ondark);}
+
+  .field-row{
+    background:var(--bg-elev); border-radius:12px; padding:12px; margin-bottom:10px;
+    border:1px solid var(--line-dark);
+  }
+  .field-row .frow{display:flex; gap:8px; margin-bottom:8px;}
+  .field-row .frow:last-child{margin-bottom:0;}
+  select{
+    background:var(--bg-elev-2); color:var(--text-ondark); border:1px solid var(--line-dark);
+    border-radius:10px; padding:11px 10px; font-size:15px; font-family:var(--font-body);
+  }
+  .removebtn{background:none; border:none; color:var(--clay); font-size:20px; padding:0 8px; cursor:pointer;}
+  .addfield{
+    width:100%; padding:12px; border-radius:10px; border:1.5px dashed var(--line-dark);
+    background:none; color:var(--amber); font-size:15px; font-weight:600; cursor:pointer; margin-top:4px;
+  }
+  .primarybtn{
+    width:100%; padding:14px; border-radius:12px; border:none; background:var(--amber);
+    color:#1F1306; font-size:16px; font-weight:700; cursor:pointer; margin-top:6px;
+  }
+  .dangerlink{
+    display:block; text-align:center; color:var(--clay); font-size:14.5px;
+    margin-top:22px; padding:10px; cursor:pointer; background:none; border:none; width:100%; font-family:var(--font-body);
+  }
+
+  /* Scale buttons */
+  .scale-row{display:flex; gap:8px; flex-wrap:wrap;}
+  .scale-btn{
+    width:42px; height:42px; border-radius:50%; border:1.5px solid var(--line-dark);
+    background:var(--bg-elev); color:var(--text-ondark); font-family:var(--font-mono); font-size:15px;
+    cursor:pointer;
+  }
+  .scale-btn.sel{background:var(--amber); color:#1F1306; border-color:var(--amber);}
+  .bool-row{display:flex; gap:10px;}
+  .bool-btn{
+    flex:1; padding:11px; border-radius:10px; border:1.5px solid var(--line-dark);
+    background:var(--bg-elev); color:var(--text-ondark); font-size:15px; font-weight:600; cursor:pointer;
+  }
+  .bool-btn.sel{background:var(--amber); color:#1F1306; border-color:var(--amber);}
+  .unit-suffix{font-size:13px; color:var(--muted-ondark); margin-top:5px;}
+
+  /* History */
+  .entry-row{
+    background:var(--bg-elev); border-radius:12px; padding:12px 14px; margin-bottom:8px;
+    border:1px solid var(--line-dark); cursor:pointer;
+  }
+  .entry-row .ts{font-family:var(--font-mono); font-size:12px; color:var(--amber); margin-bottom:4px;}
+  .entry-row .vals{font-size:14.5px; color:var(--text-ondark); line-height:1.5;}
+  .entry-row .vals b{font-family:var(--font-mono); font-weight:600;}
+
+  .chart-card{
+    background:var(--bg-elev); border-radius:12px; padding:14px; margin-bottom:18px; border:1px solid var(--line-dark);
+  }
+  .chart-card .clabel{font-size:12px; color:var(--muted-ondark); text-transform:uppercase; letter-spacing:.05em; margin-bottom:8px; font-weight:600;}
+
+  .settings-row{
+    display:flex; align-items:center; justify-content:space-between;
+    padding:14px 4px; border-bottom:1px solid var(--line-dark);
+  }
+  .settings-row .lbl{font-size:15.5px;}
+  .settings-row .sub{font-size:12.5px; color:var(--muted-ondark); margin-top:2px;}
+  .settings-btn{
+    background:var(--bg-elev); border:1px solid var(--line-dark); color:var(--text-ondark);
+    padding:8px 14px; border-radius:9px; font-size:14px; font-weight:600; cursor:pointer;
+  }
+  .footnote{font-size:12.5px; color:var(--muted-ondark); line-height:1.6; margin-top:24px; padding:0 4px;}
+
+  @media (prefers-reduced-motion: reduce){
+    .screen{transition:none;}
+  }
+</style>
+</head>
+<body>
+<div id="app"></div>
+
+<script>
+/* ---------- State ---------- */
+const COLORS = ['#7C9885','#D98E3F','#6B8CAE','#B5573A','#A9789A','#5F7350'];
+const EMOJIS = ['😴','🏃','💧','🍽️','🧘','💊','❤️','⚖️','🧠','☕','🩹','🎯','📓','🚶','🩺','🌙'];
+const FIELD_TYPES = [
+  {id:'number', label:'Number'},
+  {id:'scale', label:'Scale (1–5)'},
+  {id:'bool', label:'Yes / No'},
+  {id:'text', label:'Note'},
+  {id:'time', label:'Time of day'},
+  {id:'duration', label:'Duration (min)'},
+];
+
+let state = {trackers:[], entries:[]};
+
+function loadState(){
+  try{
+    const raw = localStorage.getItem('ledger_state');
+    if(raw) state = JSON.parse(raw);
+  }catch(e){ console.error('load failed', e); }
+}
+function saveState(){
+  try{ localStorage.setItem('ledger_state', JSON.stringify(state)); }
+  catch(e){ console.error('save failed', e); }
+}
+function uid(){ return Date.now().toString(36) + Math.random().toString(36).slice(2,8); }
+
+/* ---------- Navigation ---------- */
+let stack = [{view:'home'}];
+
+function push(screen){ stack.push(screen); render(true); }
+function pop(){ if(stack.length>1){ stack.pop(); render(false, true); } }
+
+/* ---------- Helpers ---------- */
+function trackerById(id){ return state.trackers.find(t=>t.id===id); }
+function entriesFor(trackerId){
+  return state.entries.filter(e=>e.trackerId===trackerId).sort((a,b)=>b.ts - a.ts);
+}
+function lastEntry(trackerId){
+  const list = entriesFor(trackerId);
+  return list.length ? list[0] : null;
+}
+function relTime(ts){
+  const diff = Date.now() - ts;
+  const m = Math.floor(diff/60000), h=Math.floor(diff/3600000), d=Math.floor(diff/86400000);
+  if(m<1) return 'just now';
+  if(m<60) return m+'m ago';
+  if(h<24) return h+'h ago';
+  if(d<7) return d+'d ago';
+  return new Date(ts).toLocaleDateString(undefined,{month:'short',day:'numeric'});
+}
+function fmtVal(field, v){
+  if(v===undefined||v===null||v==='') return '—';
+  if(field.type==='bool') return v? 'Yes':'No';
+  if(field.type==='number') return v + (field.unit? ' '+field.unit : '');
+  if(field.type==='duration') return v + ' min';
+  return v;
+}
+function escapeHtml(s){ return String(s).replace(/[&<>"']/g, c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
+function todayLocalISO(){
+  const d = new Date(); d.setSeconds(0,0);
+  d.setMinutes(d.getMinutes() - d.getTimezoneOffset());
+  return d.toISOString().slice(0,16);
+}
+
+/* ---------- Render dispatch ---------- */
+const appEl = document.getElementById('app');
+
+function render(forward, back){
+  const screen = stack[stack.length-1];
+  const el = document.createElement('div');
+  el.className = 'screen';
+  el.innerHTML = buildScreenHTML(screen);
+  appEl.appendChild(el);
+  attachHandlers(el, screen);
+
+  if(forward){
+    el.classList.add('entering');
+    requestAnimationFrame(()=>requestAnimationFrame(()=>el.classList.remove('entering')));
+  }
+  const prevEls = [...appEl.children].slice(0, -1);
+  prevEls.forEach((p, idx)=>{
+    if(idx === prevEls.length-1 && forward){ p.classList.add('leaving'); }
+  });
+  setTimeout(()=>{ prevEls.forEach(p=>{ if(p!==el) p.remove(); }); }, back? 0 : 300);
+  if(back){
+    // remove all but last immediately, no animation needed since we just popped
+    [...appEl.children].forEach(c=>{ if(c!==el) c.remove(); });
+  }
+}
+
+function buildScreenHTML(screen){
+  switch(screen.view){
+    case 'home': return homeScreen();
+    case 'editTracker': return editTrackerScreen(screen.trackerId);
+    case 'logEntry': return logEntryScreen(screen.trackerId, screen.entryId);
+    case 'history': return historyScreen(screen.trackerId);
+    case 'settings': return settingsScreen();
+    default: return homeScreen();
+  }
+}
+
+/* ---------- HOME ---------- */
+function homeScreen(){
+  const list = state.trackers;
+  let body;
+  if(list.length===0){
+    body = `<div class="empty">
+      <div class="emoji">📓</div>
+      <div class="headline">Nothing tracked yet</div>
+      <div class="sub">Tap the + button below to add your first tracker — sleep, mood, workouts, anything.</div>
+    </div>`;
+  }else{
+    body = list.map(t=>{
+      const le = lastEntry(t.id);
+      let sub = 'No entries yet';
+      if(le){
+        const f = t.fields[0];
+        const v = le.values[f.id];
+        sub = `${fmtVal(f, v)} · ${relTime(le.ts)}`;
+      }
+      return `<div class="card" data-action="log" data-id="${t.id}">
+        <div class="tab" style="background:${t.color}"></div>
+        <div class="row1">
+          <div class="emoji">${t.emoji}</div>
+          <div class="name">${escapeHtml(t.name)}</div>
+          <button class="ghostbtn" data-action="edit-tracker" data-id="${t.id}">✎</button>
+          <button class="ghostbtn" data-action="history" data-id="${t.id}">›</button>
+        </div>
+        <div class="row2">${escapeHtml(sub)}</div>
+      </div>`;
+    }).join('');
+  }
+  return `
+    <div class="topbar home">
+      <div class="side"></div>
+      <div class="title">Ledger</div>
+      <div class="side" style="justify-content:flex-end;">
+        <button class="iconbtn" data-action="settings">⚙</button>
+      </div>
+    </div>
+    <div class="content">${body}</div>
+    <button class="fab" data-action="new-tracker">+</button>
+  `;
+}
+
+/* ---------- EDIT / NEW TRACKER ---------- */
+let draftTracker = null;
+
+function editTrackerScreen(trackerId){
+  const existing = trackerId ? trackerById(trackerId) : null;
+  if(!draftTracker || draftTracker._id !== (trackerId||'new')){
+    draftTracker = existing
+      ? JSON.parse(JSON.stringify(existing))
+      : {id:uid(), name:'', emoji:'📓', color:COLORS[0], fields:[]};
+    draftTracker._id = trackerId || 'new';
+  }
+  const d = draftTracker;
+  const emojiOpts = EMOJIS.map(e=>`<div class="emoji-opt ${e===d.emoji?'sel':''}" data-emoji="${e}">${e}</div>`).join('');
+  const colorOpts = COLORS.map(c=>`<div class="color-opt ${c===d.color?'sel':''}" data-color="${c}" style="background:${c}"></div>`).join('');
+  const fieldRows = d.fields.map((f, i)=>`
+    <div class="field-row" data-fidx="${i}">
+      <div class="frow">
+        <input type="text" placeholder="Field name (e.g. Hours slept)" value="${escapeHtml(f.name)}" data-fprop="name" style="flex:2;">
+        <select data-fprop="type" style="flex:1;">
+          ${FIELD_TYPES.map(ft=>`<option value="${ft.id}" ${ft.id===f.type?'selected':''}>${ft.label}</option>`).join('')}
+        </select>
+        <button class="removebtn" data-action="remove-field" data-fidx="${i}">×</button>
+      </div>
+      ${f.type==='number' ? `<div class="frow"><input type="text" placeholder="Unit (optional, e.g. hrs, lbs)" value="${escapeHtml(f.unit||'')}" data-fprop="unit"></div>` : ''}
+    </div>
+  `).join('');
+
+  return `
+    <div class="topbar">
+      <div class="side"><button class="backbtn" data-action="back">‹ Back</button></div>
+      <div class="title">${existing? 'Edit tracker':'New tracker'}</div>
+      <div class="side" style="justify-content:flex-end;"><button class="textbtn" data-action="save-tracker">Save</button></div>
+    </div>
+    <div class="content">
+      <div class="field-group">
+        <label class="fieldlabel">Name</label>
+        <input type="text" id="tname" placeholder="e.g. Sleep" value="${escapeHtml(d.name)}">
+      </div>
+      <div class="field-group">
+        <label class="fieldlabel">Icon</label>
+        <div class="emoji-grid">${emojiOpts}</div>
+      </div>
+      <div class="field-group">
+        <label class="fieldlabel">Color tab</label>
+        <div class="color-grid">${colorOpts}</div>
+      </div>
+      <div class="field-group">
+        <label class="fieldlabel">Fields to log each time</label>
+        ${fieldRows}
+        <button class="addfield" data-action="add-field">+ Add field</button>
+      </div>
+      ${existing ? `<button class="dangerlink" data-action="delete-tracker">Delete tracker</button>` : ''}
+    </div>
+  `;
+}
+
+/* ---------- LOG ENTRY ---------- */
+let draftEntry = null;
+
+function logEntryScreen(trackerId, entryId){
+  const t = trackerById(trackerId);
+  const existing = entryId ? state.entries.find(e=>e.id===entryId) : null;
+  if(!draftEntry || draftEntry._key !== (entryId||'new'+trackerId)){
+    draftEntry = existing
+      ? {ts:existing.ts, values:{...existing.values}}
+      : {ts:Date.now(), values:{}};
+    draftEntry._key = entryId || ('new'+trackerId);
+  }
+  const dt = new Date(draftEntry.ts);
+  dt.setMinutes(dt.getMinutes() - dt.getTimezoneOffset());
+  const dtVal = dt.toISOString().slice(0,16);
+
+  const fieldsHtml = t.fields.map(f=>{
+    const v = draftEntry.values[f.id];
+    let input = '';
+    if(f.type==='number'){
+      input = `<input type="number" inputmode="decimal" step="any" placeholder="0" value="${v??''}" data-field="${f.id}" data-ftype="number">
+        ${f.unit? `<div class="unit-suffix">${escapeHtml(f.unit)}</div>`:''}`;
+    }else if(f.type==='scale'){
+      const min=1, max=5;
+      let btns='';
+      for(let n=min;n<=max;n++){
+        btns += `<button class="scale-btn ${Number(v)===n?'sel':''}" data-field="${f.id}" data-ftype="scale" data-val="${n}">${n}</button>`;
+      }
+      input = `<div class="scale-row">${btns}</div>`;
+    }else if(f.type==='bool'){
+      input = `<div class="bool-row">
+        <button class="bool-btn ${v===true?'sel':''}" data-field="${f.id}" data-ftype="bool" data-val="true">Yes</button>
+        <button class="bool-btn ${v===false?'sel':''}" data-field="${f.id}" data-ftype="bool" data-val="false">No</button>
+      </div>`;
+    }else if(f.type==='time'){
+      input = `<input type="time" value="${v||''}" data-field="${f.id}" data-ftype="time">`;
+    }else if(f.type==='duration'){
+      input = `<input type="number" inputmode="numeric" step="1" placeholder="0" value="${v??''}" data-field="${f.id}" data-ftype="duration">
+        <div class="unit-suffix">minutes</div>`;
+    }else{
+      input = `<textarea placeholder="Add a note…" data-field="${f.id}" data-ftype="text">${escapeHtml(v||'')}</textarea>`;
+    }
+    return `<div class="field-group">
+      <label class="fieldlabel">${escapeHtml(f.name)}</label>
+      ${input}
+    </div>`;
+  }).join('');
+
+  return `
+    <div class="topbar">
+      <div class="side"><button class="backbtn" data-action="back">‹ Back</button></div>
+      <div class="title">${t.emoji} ${escapeHtml(t.name)}</div>
+      <div class="side" style="justify-content:flex-end;"><button class="textbtn" data-action="save-entry" data-id="${trackerId}" data-entry="${entryId||''}">Save</button></div>
+    </div>
+    <div class="content">
+      <div class="field-group">
+        <label class="fieldlabel">When</label>
+        <input type="datetime-local" id="entry-ts" value="${dtVal}">
+      </div>
+      ${fieldsHtml}
+      ${existing ? `<button class="dangerlink" data-action="delete-entry" data-id="${trackerId}" data-entry="${entryId}">Delete entry</button>` : ''}
+    </div>
+  `;
+}
+
+/* ---------- HISTORY ---------- */
+function buildSparkline(points, color){
+  if(points.length<2) return '';
+  const w=280,h=80,pad=10;
+  const vals = points.map(p=>p.v);
+  const min = Math.min(...vals), max = Math.max(...vals);
+  const range = (max-min)||1;
+  const stepX = (w-pad*2)/(points.length-1);
+  const coords = points.map((p,i)=>{
+    const x = pad + i*stepX;
+    const y = h-pad - ((p.v-min)/range)*(h-pad*2);
+    return [x,y];
+  });
+  const path = coords.map((c,i)=> (i===0?'M':'L') + c[0].toFixed(1)+','+c[1].toFixed(1)).join(' ');
+  const dots = coords.map(c=>`<circle cx="${c[0].toFixed(1)}" cy="${c[1].toFixed(1)}" r="2.5" fill="${color}"/>`).join('');
+  return `<svg viewBox="0 0 ${w} ${h}" width="100%" height="80">
+    <path d="${path}" fill="none" stroke="${color}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+    ${dots}
+  </svg>`;
+}
+
+function historyScreen(trackerId){
+  const t = trackerById(trackerId);
+  const list = entriesFor(trackerId);
+  const numericField = t.fields.find(f=>f.type==='number' || f.type==='scale' || f.type==='duration');
+
+  let chartHtml = '';
+  if(numericField && list.length>=2){
+    const pts = list.slice().reverse()
+      .filter(e=>e.values[numericField.id]!==undefined && e.values[numericField.id]!=='')
+      .map(e=>({v:Number(e.values[numericField.id])}));
+    if(pts.length>=2){
+      chartHtml = `<div class="chart-card">
+        <div class="clabel">${escapeHtml(numericField.name)} over time</div>
+        ${buildSparkline(pts, t.color)}
+      </div>`;
+    }
+  }
+
+  let listHtml;
+  if(list.length===0){
+    listHtml = `<div class="empty"><div class="emoji">${t.emoji}</div><div class="headline">No entries yet</div><div class="sub">Log your first entry from the home screen.</div></div>`;
+  }else{
+    listHtml = list.map(e=>{
+      const when = new Date(e.ts).toLocaleString(undefined,{month:'short',day:'numeric',hour:'numeric',minute:'2-digit'});
+      const vals = t.fields.map(f=>`${escapeHtml(f.name)}: <b>${escapeHtml(fmtVal(f, e.values[f.id]))}</b>`).join(' · ');
+      return `<div class="entry-row" data-action="log" data-id="${t.id}" data-entry="${e.id}">
+        <div class="ts">${when}</div>
+        <div class="vals">${vals}</div>
+      </div>`;
+    }).join('');
+  }
+
+  return `
+    <div class="topbar">
+      <div class="side"><button class="backbtn" data-action="back">‹ Back</button></div>
+      <div class="title">${t.emoji} ${escapeHtml(t.name)}</div>
+      <div class="side" style="justify-content:flex-end;"><button class="iconbtn" data-action="edit-tracker" data-id="${t.id}">✎</button></div>
+    </div>
+    <div class="content">${chartHtml}${listHtml}</div>
+  `;
+}
+
+/* ---------- SETTINGS ---------- */
+function settingsScreen(){
+  return `
+    <div class="topbar">
+      <div class="side"><button class="backbtn" data-action="back">‹ Back</button></div>
+      <div class="title">Settings</div>
+      <div class="side"></div>
+    </div>
+    <div class="content">
+      <div class="settings-row">
+        <div><div class="lbl">Export data</div><div class="sub">Save a backup as a .json file</div></div>
+        <button class="settings-btn" data-action="export">Export</button>
+      </div>
+      <div class="settings-row">
+        <div><div class="lbl">Import data</div><div class="sub">Restore from a backup file</div></div>
+        <button class="settings-btn" data-action="import">Import</button>
+      </div>
+      <input type="file" id="import-file" accept="application/json" style="display:none;">
+      <div class="settings-row">
+        <div><div class="lbl" style="color:var(--clay);">Clear all data</div><div class="sub">Removes every tracker and entry</div></div>
+        <button class="settings-btn" style="color:var(--clay); border-color:var(--clay);" data-action="clear-all">Clear</button>
+      </div>
+      <div class="footnote">Ledger stores everything only on this device, in your browser's local storage. Nothing is sent anywhere. Export a backup regularly — clearing browser data or reinstalling will erase it.</div>
+    </div>
+  `;
+}
+
+/* ---------- Event handling ---------- */
+function attachHandlers(root, screen){
+  root.querySelectorAll('[data-action]').forEach(el=>{
+    el.addEventListener('click', (ev)=>{
+      const action = el.dataset.action;
+      handleAction(action, el, screen, root);
+    });
+  });
+
+  if(screen.view==='editTracker'){
+    root.querySelectorAll('.emoji-opt').forEach(el=>{
+      el.addEventListener('click', ()=>{ draftTracker.emoji = el.dataset.emoji; render(); });
+    });
+    root.querySelectorAll('.color-opt').forEach(el=>{
+      el.addEventListener('click', ()=>{ draftTracker.color = el.dataset.color; render(); });
+    });
+    root.querySelectorAll('[data-fprop]').forEach(el=>{
+      el.addEventListener('input', ()=>{
+        const idx = Number(el.closest('.field-row').dataset.fidx);
+        draftTracker.fields[idx][el.dataset.fprop] = el.value;
+        if(el.dataset.fprop==='type') render();
+      });
+    });
+    const nameEl = root.querySelector('#tname');
+    if(nameEl) nameEl.addEventListener('input', ()=>{ draftTracker.name = nameEl.value; });
+  }
+
+  if(screen.view==='logEntry'){
+    root.querySelectorAll('[data-field]').forEach(el=>{
+      const apply = ()=>{
+        const fid = el.dataset.field, ftype = el.dataset.ftype;
+        if(ftype==='scale'){
+          draftEntry.values[fid] = Number(el.dataset.val);
+          render();
+        }else if(ftype==='bool'){
+          draftEntry.values[fid] = el.dataset.val==='true';
+          render();
+        }else if(ftype==='number' || ftype==='duration'){
+          draftEntry.values[fid] = el.value;
+        }else{
+          draftEntry.values[fid] = el.value;
+        }
+      };
+      if(el.tagName==='BUTTON') el.addEventListener('click', apply);
+      else el.addEventListener('input', apply);
+    });
+    const tsEl = root.querySelector('#entry-ts');
+    if(tsEl) tsEl.addEventListener('input', ()=>{
+      draftEntry.ts = new Date(tsEl.value).getTime();
+    });
+  }
+
+  if(screen.view==='settings'){
+    const fileInput = root.querySelector('#import-file');
+    if(fileInput) fileInput.addEventListener('change', (ev)=>{
+      const file = ev.target.files[0];
+      if(!file) return;
+      const reader = new FileReader();
+      reader.onload = ()=>{
+        try{
+          const parsed = JSON.parse(reader.result);
+          if(!confirm('This will replace all current data with the backup file. Continue?')) return;
+          if(parsed && Array.isArray(parsed.trackers) && Array.isArray(parsed.entries)){
+            state = parsed; saveState(); render();
+          }else{
+            alert("That file doesn't look like a valid Ledger backup.");
+          }
+        }catch(e){ alert('Could not read that file.'); }
+      };
+      reader.readAsText(file);
+    });
+  }
+}
+
+function handleAction(action, el, screen){
+  if(action==='back'){ pop(); return; }
+  if(action==='settings'){ push({view:'settings'}); return; }
+  if(action==='new-tracker'){ draftTracker=null; push({view:'editTracker', trackerId:null}); return; }
+  if(action==='edit-tracker'){ draftTracker=null; push({view:'editTracker', trackerId:el.dataset.id}); return; }
+  if(action==='history'){ push({view:'history', trackerId:el.dataset.id}); return; }
+  if(action==='log'){
+    draftEntry=null;
+    push({view:'logEntry', trackerId:el.dataset.id, entryId:el.dataset.entry || null});
+    return;
+  }
+  if(action==='add-field'){
+    draftTracker.fields.push({id:uid(), name:'', type:'number', unit:''});
+    render(); return;
+  }
+  if(action==='remove-field'){
+    draftTracker.fields.splice(Number(el.dataset.fidx),1);
+    render(); return;
+  }
+  if(action==='save-tracker'){
+    if(!draftTracker.name.trim()){ alert('Give your tracker a name.'); return; }
+    if(draftTracker.fields.length===0){ alert('Add at least one field to log.'); return; }
+    for(const f of draftTracker.fields){
+      if(!f.name.trim()){ alert('Every field needs a name.'); return; }
+    }
+    const idx = state.trackers.findIndex(t=>t.id===draftTracker.id);
+    const clean = JSON.parse(JSON.stringify(draftTracker));
+    delete clean._id;
+    if(idx>=0) state.trackers[idx]=clean; else state.trackers.push(clean);
+    saveState(); draftTracker=null; pop();
+    return;
+  }
+  if(action==='delete-tracker'){
+    if(!confirm("Delete this tracker and all of its entries? This can't be undone.")) return;
+    state.trackers = state.trackers.filter(t=>t.id!==draftTracker.id);
+    state.entries = state.entries.filter(e=>e.trackerId!==draftTracker.id);
+    saveState(); draftTracker=null;
+    stack = [{view:'home'}]; render();
+    return;
+  }
+  if(action==='save-entry'){
+    const trackerId = el.dataset.id, entryId = el.dataset.entry;
+    const cleanVals = {...draftEntry.values};
+    if(entryId){
+      const e = state.entries.find(x=>x.id===entryId);
+      e.ts = draftEntry.ts; e.values = cleanVals;
+    }else{
+      state.entries.push({id:uid(), trackerId, ts:draftEntry.ts, values:cleanVals});
+    }
+    saveState(); draftEntry=null; pop();
+    return;
+  }
+  if(action==='delete-entry'){
+    if(!confirm('Delete this entry?')) return;
+    state.entries = state.entries.filter(e=>e.id!==el.dataset.entry);
+    saveState(); draftEntry=null;
+    pop();
+    return;
+  }
+  if(action==='export'){
+    const blob = new Blob([JSON.stringify(state, null, 2)], {type:'application/json'});
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    const d = new Date();
+    const stamp = d.toISOString().slice(0,10);
+    a.href = url; a.download = `ledger-backup-${stamp}.json`;
+    document.body.appendChild(a); a.click(); a.remove();
+    URL.revokeObjectURL(url);
+    return;
+  }
+  if(action==='import'){
+    document.getElementById('import-file').click();
+    return;
+  }
+  if(action==='clear-all'){
+    if(!confirm("Delete every tracker and entry? This can't be undone.")) return;
+    state = {trackers:[], entries:[]};
+    saveState();
+    stack=[{view:'home'}]; render();
+    return;
+  }
+}
+
+/* ---------- Init ---------- */
+loadState();
+render();
+</script>
+</body>
+</html>
